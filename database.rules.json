@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z0-9]{4,6}$/)",
+        ".validate": "$code.matches(/^[A-Z0-9]{4,6}$/)",
+
+        "meta": {
+          ".write": "!data.exists() || data.child('hostId').val() == newData.child('hostId').val()",
+          ".validate": "newData.hasChildren(['code', 'hostId', 'hostName', 'mode', 'moderatorMode', 'roundNumber'])"
+        },
+
+        "state": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['phase', 'scoreA', 'scoreB', 'updatedAt']) && !newData.child('publicQuestion').hasChild('secretAnswer')"
+        },
+
+        "activeBuzz": {
+          ".write": "!data.exists() || !newData.exists() || newData.child('clearedByHost').val() == true",
+          ".validate": "!newData.exists() || newData.hasChildren(['playerId', 'playerName', 'team', 'serverTimestamp'])"
+        },
+
+        "buzzQueue": {
+          "$pushId": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['playerId', 'playerName', 'team', 'serverTimestamp'])"
+          }
+        },
+
+        "players": {
+          "$playerId": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['id', 'name', 'team'])"
+          }
+        },
+
+        "pendingSubmission": {
+          ".write": "!newData.exists() || !data.exists() || data.child('playerId').val() == newData.child('playerId').val()",
+          ".validate": "!newData.exists() || newData.hasChildren(['playerId', 'playerName', 'team', 'answer', 'submittedAt'])"
+        }
+      }
+    }
+  }
+}
